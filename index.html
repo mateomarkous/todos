@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#f4f4f5" id="tc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="To Do's">
@@ -25,10 +25,22 @@
 <body>
 <div id="splash"><div id="msg"><img src="icon-192.png" alt="">Cargando…</div></div>
 <script>
+  // V2: la barra del celular y la pantalla de carga toman el color de la app (claro u oscuro)
+  (function(){ try { const c = localStorage.getItem('td_bg'); if (c) pintar(c); } catch (e) {} })();
+  function pintar(c){ document.getElementById('tc').content = c; document.documentElement.style.background = c; document.body && (document.body.style.background = c);
+    const sp = document.getElementById('splash'); if (sp) sp.style.background = c; }
+  window.addEventListener('message', ev => {
+    let o = ''; try { o = new URL(ev.origin).hostname; } catch (e) { return; }
+    if (!/\.googleusercontent\.com$/.test(o)) return;
+    const d = ev.data || {}, c = String(d.bg || '');
+    if (d.app !== 'todos' || !/^(#[0-9a-f]{3,8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*[\d.]+\s*)?\))$/i.test(c)) return;
+    pintar(c); try { localStorage.setItem('td_bg', c); } catch (e) {}
+  });
   const APP_URL = 'https://script.google.com/macros/s/AKfycbzLXztfOkS37IoFy6fD-d2sKaZmlbNdSs6fNRmrAiq3ojyke1uXooxMPFhSwizYObWX/exec';
   const splash = document.getElementById('splash'), msg = document.getElementById('msg');
   if (!navigator.onLine) {
-    msg.innerHTML = '<img src="icon-192.png" alt="">Sin conexión. Conectate y volvé a abrir la app.';
+    msg.innerHTML = '<img src="icon-192.png" alt="">Sin conexión. Apenas vuelva la señal, la app se abre sola.';
+    window.addEventListener('online', () => location.reload());   // V2: reintenta solo al volver la conexión
   } else {
     const f = document.createElement('iframe');
     f.src = APP_URL + (location.search || '');
